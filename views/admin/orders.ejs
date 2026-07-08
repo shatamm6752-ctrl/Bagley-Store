@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>👜 Bagley</h2>
+                <p>Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard">📊 Dashboard</a>
+                <a href="/admin/products">📦 Products</a>
+                <a href="/admin/orders" class="active">📋 Orders</a>
+                <a href="/admin/logout">🚪 Logout</a>
+            </nav>
+            <div class="sidebar-user">
+                <span>👤 <%= user.name %></span>
+                <small><%= user.email %></small>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Order Management</h1>
+            </header>
+
+            <% if (typeof success !== 'undefined' && success) { %>
+                <div class="alert alert-success">✅ <%= success %></div>
+            <% } %>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert alert-error">❌ <%= error %></div>
+            <% } %>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2>📋 All Orders (<%= orders.length %>)</h2>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Phone</th>
+                                <th>Product</th>
+                                <th>Total</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                                <th>Transaction</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (orders.length === 0) { %>
+                                <tr><td colspan="10" class="empty-state">No orders yet</td></tr>
+                            <% } else { %>
+                                <% orders.forEach(order => { %>
+                                    <tr>
+                                        <td>#<%= order.order_id %></td>
+                                        <td><%= order.customer_name %></td>
+                                        <td><%= order.customer_phone %></td>
+                                        <td class="product-title-cell">
+                                            <strong><%= order.product_title || 'Deleted Product' %></strong>
+                                            <% if (order.source_product_url) { %>
+                                                <br><a href="<%= order.source_product_url %>" target="_blank" class="source-link">🔗 Source</a>
+                                            <% } %>
+                                        </td>
+                                        <td class="final-price">EGP <%= parseFloat(order.total_amount).toFixed(2) %></td>
+                                        <td>
+                                            <span class="badge badge-<%= order.payment_status === 'Paid' ? 'success' : order.payment_status === 'Failed' ? 'danger' : 'warning' %>">
+                                                <%= order.payment_status %>
+                                            </span>
+                                        </td>
+                                        <td><span class="badge badge-info"><%= order.order_status %></span></td>
+                                        <td><small><%= order.transaction_reference ? order.transaction_reference.substring(0, 20) + '...' : 'N/A' %></small></td>
+                                        <td><%= new Date(order.order_date).toLocaleDateString() %></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary" onclick="openOrderModal(<%= order.order_id %>)">✏️</button>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Order Update Modal -->
+    <div id="orderModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Update Order #<span id="modalOrderId"></span></h2>
+                <button class="modal-close" onclick="closeOrderModal()">✕</button>
+            </div>
+            <form id="orderForm" method="POST">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="order_status">📦 Order Status</label>
+                        <select id="order_status" name="order_status">
+                            <option value="Processing">Processing</option>
+                            <option value="Ordered from Supplier">Ordered from Supplier</option>
+                            <option value="Shipped">Shipped</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="payment_status">💳 Payment Status</label>
+                        <select id="payment_status" name="payment_status" onchange="checkFulfillment()">
+                            <option value="Pending">Pending</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Failed">Failed</option>
+                        </select>
+                        <small id="fulfillmentNotice" style="display:none;color:#e67e22;">⚡ Setting to "Paid" will trigger fulfillment notification</small>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tracking_number">📮 Tracking Number</label>
+                        <input type="text" id="tracking_number" name="tracking_number" placeholder="Enter shipping tracking number">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="admin_notes">📝 Admin Notes</label>
+                        <textarea id="admin_notes" name="admin_notes" rows="3" placeholder="Internal notes about this order..."></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+                    <button type="button" class="btn btn-outline" onclick="closeOrderModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openOrderModal(orderId) {
+            document.getElementById('orderModal').style.display = 'flex';
+            document.getElementById('modalOrderId').textContent = orderId;
+            document.getElementById('orderForm').action = '/admin/orders/update/' + orderId;
+        }
+
+        function closeOrderModal() {
+            document.getElementById('orderModal').style.display = 'none';
+        }
+
+        function checkFulfillment() {
+            const status = document.getElementById('payment_status').value;
+            document.getElementById('fulfillmentNotice').style.display = status === 'Paid' ? 'block' : 'none';
+        }
+
+        // Close modal on click outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('orderModal');
+            if (event.target === modal) {
+                closeOrderModal();
+            }
+        }
+    </script>
+</body>
+</html>

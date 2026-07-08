@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="<%= lang === 'ar' ? 'ar' : 'en' %>" dir="<%= lang === 'ar' ? 'rtl' : 'ltr' %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= lang === 'ar' ? 'تم تأكيد الأوردر - باجلي' : 'Order Confirmed - Bagley' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="/" class="logo">
+                    <span class="logo-en">BAGLEY</span>
+                    <span class="logo-ar">عَالَم الجِلْد</span>
+                </a>
+                <div class="nav-links">
+                    <a href="/"><%= lang === 'ar' ? 'الرئيسية' : 'Home' %></a>
+                    <a href="/search"><%= lang === 'ar' ? 'بحث' : 'Search' %></a>
+                    <form action="/set-language" method="POST" style="display: inline;">
+                        <input type="hidden" name="lang" value="<%= lang === 'en' ? 'ar' : 'en' %>">
+                        <button type="submit" class="lang-toggle">
+                            <%= lang === 'en' ? '🇪🇬 عربي' : '🇺🇸 English' %>
+                        </button>
+                    </form>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Return Policy Banner -->
+        <section class="return-policy-banner">
+            <div class="container">
+                <div class="policy-content">
+                    <div class="policy-icon">🛡️</div>
+                    <div class="policy-text">
+                        <h3><%= lang === 'ar' ? 'ضمان Bagley' : 'Bagley Guarantee' %></h3>
+                        <p><%= lang === 'ar' ? 'استبدال واسترجاع مجاني خلال 14 يوماً على جميع المنتجات' : 'Free exchange and return within 14 days on all products' %></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="confirmation-page">
+            <div class="confirmation-icon">
+                <%= order.payment_status === 'Paid' ? '✅' : '📋' %>
+            </div>
+            <h1><%= lang === 'ar' ? 'تم تأكيد الأوردر!' : 'Order Confirmed!' %></h1>
+            <p class="confirmation-subtitle">
+                <%= order.payment_status === 'Paid' 
+                    ? (lang === 'ar' ? 'تم الدفع بنجاح! هبدأنا نعالج أوردك على طول.' : 'Your payment was successful! We\'ll start processing your order right away.') 
+                    : (lang === 'ar' ? 'أوردك تم تسجيله. أكمل الدفع عشان نبدأ المعالجة.' : 'Your order has been placed. Complete your payment to start processing.') %>
+            </p>
+
+            <div class="confirmation-details">
+                <div class="detail-row">
+                    <span><%= lang === 'ar' ? 'رقم الأوردر' : 'Order Number' %></span>
+                    <strong>#<%= order.order_id %></strong>
+                </div>
+                <div class="detail-row">
+                    <span><%= lang === 'ar' ? 'المنتج' : 'Product' %></span>
+                    <strong><%= order.product_title %></strong>
+                </div>
+                <div class="detail-row">
+                    <span><%= lang === 'ar' ? 'المجموع الفرعي' : 'Subtotal' %></span>
+                    <strong>EGP <%= (parseFloat(order.total_amount) - 60).toFixed(2) %></strong>
+                </div>
+                <div class="detail-row">
+                    <span><%= lang === 'ar' ? 'رسوم الشحن' : 'Shipping Fee' %></span>
+                    <strong>EGP 60.00</strong>
+                </div>
+                <div class="detail-row">
+                    <span><%= lang === 'ar' ? 'الإجمالي الكلي' : 'Grand Total' %></span>
+                    <strong>EGP <%= parseFloat(order.total_amount).toFixed(2) %></strong>
+                </div>
+                <div class="detail-row">
+                    <span><%= lang === 'ar' ? 'حالة الدفع' : 'Payment Status' %></span>
+                    <strong><%= order.payment_status %></strong>
+                </div>
+                <div class="detail-row">
+                    <span><%= lang === 'ar' ? 'حالة الأوردر' : 'Order Status' %></span>
+                    <strong><%= order.order_status %></strong>
+                </div>
+                <div class="detail-row">
+                    <span><%= lang === 'ar' ? 'عنوان الشحن' : 'Shipping To' %></span>
+                    <strong><%= order.customer_address %></strong>
+                </div>
+            </div>
+
+            <div class="confirmation-actions">
+                <a href="/" class="btn btn-primary"><%= lang === 'ar' ? '🛍️ استمر في التسوق' : '🛍️ Continue Shopping' %></a>
+            </div>
+
+            <div class="confirmation-note">
+                <p>📧 <%= lang === 'ar' ? 'تم إرسال بريد إلكتروني للتأكيد على بيانات الاتصال الخاصة بك.' : 'A confirmation email has been sent to your contact details.' %></p>
+                <p>📦 <%= lang === 'ar' ? 'هتستلم تحديثات الشحن بمجرد إرسال أوردك.' : 'You will receive shipping updates once your order is dispatched.' %></p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <h3>👜 <%= lang === 'ar' ? 'باجلي' : 'Bagley' %></h3>
+                    <p><%= lang === 'ar' ? 'وجهتك المثالية للشنط النسائي بأسعار مناسبة في مصر.' : 'Egypt\'s destination for budget-friendly women\'s bags.' %></p>
+                </div>
+                <div class="footer-links">
+                    <h4><%= lang === 'ar' ? 'روابط سريعة' : 'Quick Links' %></h4>
+                    <a href="/"><%= lang === 'ar' ? 'الرئيسية' : 'Home' %></a>
+                    <a href="/search"><%= lang === 'ar' ? 'بحث' : 'Search' %></a>
+                </div>
+                <div class="footer-contact">
+                    <h4><%= lang === 'ar' ? 'تواصل معنا' : 'Contact' %></h4>
+                    <p>📧 support@bagley.com</p>
+                    <p>📱 01066526729</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Bagley. <%= lang === 'ar' ? 'جميع الحقوق محفوظة' : 'All rights reserved' %>.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

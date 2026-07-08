@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="<%= lang === 'ar' ? 'ar' : 'en' %>" dir="<%= lang === 'ar' ? 'rtl' : 'ltr' %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= lang === 'ar' ? 'باجلي | عالم الجلد - أناقتكِ واختيارك الأول' : 'Bagley | World of Leather - Your Style, Your Choice' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header / Navigation -->
+    <header class="site-header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="/" class="logo">
+                    <span class="logo-en">BAGLEY</span>
+                    <span class="logo-ar">عَالَم الجِلْد</span>
+                </a>
+                <div class="nav-links">
+                    <a href="/" class="active"><%= lang === 'ar' ? 'الرئيسية' : 'Home' %></a>
+                    <a href="/search"><%= lang === 'ar' ? 'بحث' : 'Search' %></a>
+                    <form action="/set-language" method="POST" style="display: inline;">
+                        <input type="hidden" name="lang" value="<%= lang === 'en' ? 'ar' : 'en' %>">
+                        <button type="submit" class="lang-toggle">
+                            <%= lang === 'en' ? '🇪🇬 عربي' : '🇺🇸 English' %>
+                        </button>
+                    </form>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1 class="hero-title">
+                <span class="hero-brand">BAGLEY</span>
+                <span class="hero-divider">|</span>
+                <span class="hero-arabic">عَالَم الجِلْد</span>
+            </h1>
+            <p class="hero-subtitle">
+                <%= lang === 'ar' ? 'هيبة التصميم، وعراقة الجلد الطبيعي. امتلك الأناقة التي تليق بك.' : 'The Prestige of Design, The Legacy of Natural Leather. Own the Elegance You Deserve.' %>
+            </p>
+            <p class="hero-description">
+                <%= lang === 'ar' ? 'تشكيلة حصرية من الشنط الفاخرة، الأحزمة الجلدية، والمحافظ الرجالية. جودة إيطالية، أناقة خالدة.' : 'An exclusive collection of luxury handbags, leather belts, and men\'s wallets. Italian quality, timeless elegance.' %>
+            </p>
+            
+            <!-- Live Search Bar -->
+            <div class="search-container">
+                <form id="searchForm" action="/search" method="GET" class="search-input-wrapper">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        name="q" 
+                        class="search-input" 
+                        placeholder="<%= lang === 'ar' ? 'ابحث عن التميز...' : 'Search for excellence...' %>" 
+                        autocomplete="off"
+                    >
+                    <button type="submit" class="search-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                    </button>
+                </form>
+                <div id="autocompleteDropdown" class="autocomplete-dropdown"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section class="products-section">
+        <div class="container">
+            <div class="section-title">
+                <h2><%= lang === 'ar' ? 'منتجاتنا المميزة' : 'Featured Products' %></h2>
+                <p><%= lang === 'ar' ? 'تشكيلة مختارة بعناية لتناسب ذوقك الرفيع' : 'Carefully curated collection for your refined taste' %></p>
+            </div>
+
+            <% if (products.length === 0) { %>
+                <div class="empty-store">
+                    <div class="empty-icon">👜</div>
+                    <h3><%= lang === 'ar' ? 'قريباً!' : 'Coming Soon!' %></h3>
+                    <p><%= lang === 'ar' ? 'نقوم بتجهيز مجموعتنا من الشنط الجميلة. تابعونا قريباً!' : 'We\'re curating our collection of beautiful bags. Check back soon!' %></p>
+                    <a href="/admin/login" class="btn btn-primary"><%= lang === 'ar' ? 'دخول الأدمن' : 'Admin Login' %></a>
+                </div>
+            <% } else { %>
+                <div class="product-grid">
+                    <% products.forEach(product => { %>
+                        <div class="product-card">
+                            <div class="product-image">
+                                <img src="<%= product.image_url %>" alt="<%= product.title %>" loading="lazy" onerror="this.src='https://placehold.co/300x300/e2e8f0/94a3b8?text=Bagley'">
+                                <div class="product-overlay">
+                                    <a href="/product/<%= product.product_id %>" class="view-btn"><%= lang === 'ar' ? 'عرض التفاصيل' : '👁 View Details' %></a>
+                                </div>
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-title"><%= product.title.substring(0, 50) %><%= product.title.length > 50 ? '...' : '' %></h3>
+                                <div class="product-price">
+                                    <span class="final-price">EGP <%= parseFloat(product.final_price).toFixed(2) %></span>
+                                </div>
+                                <a href="/checkout/<%= product.product_id %>" class="buy-btn"><%= lang === 'ar' ? '🛒 اشتري الآن' : '🛒 Buy Now' %></a>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } %>
+        </div>
+    </section>
+
+    <!-- Return Policy Banner -->
+    <section class="return-policy-banner">
+        <div class="container">
+            <div class="policy-content">
+                <div class="policy-icon">🛡️</div>
+                <div class="policy-text">
+                    <h3><%= lang === 'ar' ? 'ضمان Bagley' : 'Bagley Guarantee' %></h3>
+                    <p><%= lang === 'ar' ? 'استبدال واسترجاع مجاني خلال 14 يوماً على جميع المنتجات' : 'Free exchange and return within 14 days on all products' %></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features">
+        <div class="container">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">💯</div>
+                    <h3><%= lang === 'ar' ? 'أفضل الأسعار' : 'Best Prices' %></h3>
+                    <p><%= lang === 'ar' ? 'جودة عالية بأسعار مناسبة' : 'Premium quality at budget-friendly prices' %></p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🚚</div>
+                    <h3><%= lang === 'ar' ? 'شحن سريع' : 'Fast Shipping' %></h3>
+                    <p><%= lang === 'ar' ? 'توصيل في جميع أنحاء مصر خلال 3-7 أيام' : 'Delivery across Egypt in 3-7 days' %></p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💳</div>
+                    <h3><%= lang === 'ar' ? 'دفع آمن' : 'Secure Payments' %></h3>
+                    <p><%= lang === 'ar' ? 'مدفوعات مشفرة ومحمية' : 'Protected by encrypted payments' %></p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📞</div>
+                    <h3><%= lang === 'ar' ? 'دعم متواصل' : '24/7 Support' %></h3>
+                    <p><%= lang === 'ar' ? 'خدمة عملاء متميزة' : 'Premium customer service' %></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <h3>👜 <%= lang === 'ar' ? 'باجلي' : 'Bagley' %></h3>
+                    <p><%= lang === 'ar' ? 'وجهتك المثالية للشنط النسائي بأسعار مناسبة في مصر.' : 'Egypt\'s destination for budget-friendly women\'s bags.' %></p>
+                </div>
+                <div class="footer-links">
+                    <h4><%= lang === 'ar' ? 'روابط سريعة' : 'Quick Links' %></h4>
+                    <a href="/"><%= lang === 'ar' ? 'الرئيسية' : 'Home' %></a>
+                    <a href="/search"><%= lang === 'ar' ? 'بحث' : 'Search' %></a>
+                </div>
+                <div class="footer-contact">
+                    <h4><%= lang === 'ar' ? 'تواصل معنا' : 'Contact' %></h4>
+                    <p>📧 support@bagley.com</p>
+                    <p>📱 01066526729</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Bagley. <%= lang === 'ar' ? 'جميع الحقوق محفوظة' : 'All rights reserved' %>.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Live Search Autocomplete
+        const searchInput = document.getElementById('searchInput');
+        const searchForm = document.getElementById('searchForm');
+        const autocompleteDropdown = document.getElementById('autocompleteDropdown');
+        let debounceTimer;
+
+        searchInput.addEventListener('input', function() {
+            const query = this.value.trim();
+            
+            clearTimeout(debounceTimer);
+            
+            if (query.length < 1) {
+                autocompleteDropdown.classList.remove('active');
+                return;
+            }
+
+            debounceTimer = setTimeout(async () => {
+                try {
+                    const response = await fetch(`/api/search/suggestions?q=${encodeURIComponent(query)}`);
+                    const data = await response.json();
+                    
+                    if (data.suggestions.length > 0) {
+                        autocompleteDropdown.innerHTML = data.suggestions.map(item => `
+                            <div class="autocomplete-item" onclick="window.location.href='${item.url}'">
+                                <img src="${item.image}" alt="${item.title}" onerror="this.src='https://placehold.co/50x50/e2e8f0/94a3b8?text=Bagley'">
+                                <div class="autocomplete-item-info">
+                                    <div class="autocomplete-item-title">${item.title}</div>
+                                    <div class="autocomplete-item-price">EGP ${item.price}</div>
+                                </div>
+                            </div>
+                        `).join('');
+                        autocompleteDropdown.classList.add('active');
+                    } else {
+                        autocompleteDropdown.innerHTML = '<div class="autocomplete-no-results"><%= lang === "ar" ? "لا توجد نتائج" : "No results found" %></div>';
+                        autocompleteDropdown.classList.add('active');
+                    }
+                } catch (error) {
+                    console.error('Search error:', error);
+                }
+            }, 300);
+        });
+
+        // Hide dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !autocompleteDropdown.contains(e.target)) {
+                autocompleteDropdown.classList.remove('active');
+            }
+        });
+
+        // Allow Enter key to submit search
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchForm.submit();
+            }
+        });
+    </script>
+</body>
+</html>

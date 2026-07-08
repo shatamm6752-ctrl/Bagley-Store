@@ -1,0 +1,20 @@
+✓ Database tables created/verified successfully
+
+========================================
+   👜 BAGLEY - Dropshipping Platform
+   Budget-Friendly Women's Bags
+========================================
+
+🚀 Server running on http://localhost:3000
+📍 Public Store:  http://localhost:3000
+🔐 Admin Panel:   http://localhost:3000/admin/login
+💳 Payments:      http://localhost:3000/api/payments/status/test
+✅ Health Check:  http://localhost:3000/api/health
+
+📋 Default Admin Login:
+   Email:    admin@bagley.com
+   Password: admin123
+
+✅ Using SQLite - no database server required!
+========================================
+

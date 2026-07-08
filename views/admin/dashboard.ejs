@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>👜 Bagley</h2>
+                <p>Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard" class="active">📊 Dashboard</a>
+                <a href="/admin/products">📦 Products</a>
+                <a href="/admin/orders">📋 Orders</a>
+                <a href="/admin/logout">🚪 Logout</a>
+            </nav>
+            <div class="sidebar-user">
+                <span>👤 <%= user.name %></span>
+                <small><%= user.email %></small>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Dashboard</h1>
+                <div class="header-actions">
+                    <a href="/" class="btn btn-outline" target="_blank">👁 View Store</a>
+                </div>
+            </header>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-info">
+                        <h3><%= stats.products %></h3>
+                        <p>Total Products</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-info">
+                        <h3><%= stats.orders %></h3>
+                        <p>Total Orders</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="section">
+                <div class="section-header">
+                    <h2>Recent Orders</h2>
+                    <a href="/admin/orders" class="btn btn-sm">View All</a>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Total</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (recentOrders.length === 0) { %>
+                                <tr><td colspan="7" class="empty-state">No orders yet</td></tr>
+                            <% } else { %>
+                                <% recentOrders.forEach(order => { %>
+                                    <tr>
+                                        <td>#<%= order.order_id %></td>
+                                        <td><%= order.customer_name %></td>
+                                        <td><%= order.product_title || 'N/A' %></td>
+                                        <td>EGP <%= parseFloat(order.total_amount).toFixed(2) %></td>
+                                        <td><span class="badge badge-<%= order.payment_status === 'Paid' ? 'success' : 'warning' %>"><%= order.payment_status %></span></td>
+                                        <td><span class="badge badge-info"><%= order.order_status %></span></td>
+                                        <td><%= new Date(order.order_date).toLocaleDateString() %></td>
+                                    </tr>
+                                <% }); %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Products -->
+            <div class="section">
+                <div class="section-header">
+                    <h2>Recent Products</h2>
+                    <a href="/admin/products" class="btn btn-sm">View All</a>
+                </div>
+                <div class="product-grid-mini">
+                    <% if (recentProducts.length === 0) { %>
+                        <div class="empty-state">No products yet. <a href="/admin/products">Add your first product</a></div>
+                    <% } else { %>
+                        <% recentProducts.forEach(product => { %>
+                            <div class="mini-product-card">
+                                <img src="<%= product.image_url %>" alt="<%= product.title %>" onerror="this.src='/css/placeholder.svg'">
+                                <div class="mini-product-info">
+                                    <h4><%= product.title.substring(0, 40) %><%= product.title.length > 40 ? '...' : '' %></h4>
+                                    <div class="price-row">
+                                        <span class="final-price">EGP <%= parseFloat(product.final_price).toFixed(2) %></span>
+                                        <span class="status-dot <%= product.status %>"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    <% } %>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

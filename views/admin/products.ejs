@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>👜 Bagley</h2>
+                <p>Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard">📊 Dashboard</a>
+                <a href="/admin/products" class="active">📦 Products</a>
+                <a href="/admin/orders">📋 Orders</a>
+                <a href="/admin/logout">🚪 Logout</a>
+            </nav>
+            <div class="sidebar-user">
+                <span>👤 <%= user.name %></span>
+                <small><%= user.email %></small>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Product Management</h1>
+                <div class="header-actions">
+                    <a href="/" class="btn btn-outline" target="_blank">👁 View Store</a>
+                </div>
+            </header>
+
+            <!-- Alert Messages -->
+            <% if (typeof success !== 'undefined' && success) { %>
+                <div class="alert alert-success">✅ <%= success %></div>
+            <% } %>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert alert-error">❌ <%= error %></div>
+            <% } %>
+
+            <!-- Import from Link -->
+            <div class="section">
+                <div class="section-header">
+                    <h2>🔗 Import from Amazon/Noon Link</h2>
+                    <p class="section-desc">Paste a product URL and we'll automatically fetch title, price, and images.</p>
+                </div>
+                <form action="/admin/products/import-link" method="POST" class="import-form">
+                    <div class="import-row">
+                        <input type="url" name="product_url" placeholder="https://www.amazon.eg/dp/..." required>
+                        <button type="submit" class="btn btn-primary btn-lg">🚀 Fetch & Import</button>
+                    </div>
+                </form>
+
+                <% if (typeof scrapedData !== 'undefined' && scrapedData) { %>
+                    <div class="scraped-preview">
+                        <h3>✅ Product Fetched & Auto-Saved</h3>
+                        <div class="scraped-card">
+                            <img src="<%= scrapedData.image_url %>" alt="Fetched product" onerror="this.src='/css/placeholder.svg'">
+                            <div class="scraped-info">
+                                <h4><%= scrapedData.title %></h4>
+                                <p><%= scrapedData.description ? scrapedData.description.substring(0, 200) + '...' : '' %></p>
+                                <div class="price-row">
+                                    <span>Original: <strong>EGP <%= parseFloat(scrapedData.original_price).toFixed(2) %></strong></span>
+                                    <span class="final-price">Final: EGP <%= parseFloat(scrapedData.final_price).toFixed(2) %></span>
+                                </div>
+                                <small>🔒 Brand-safe: All marketplace names replaced with "Bagley"</small>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+
+            <!-- Product Ingestion Form (Copy-Paste from Amazon/Noon) -->
+            <div class="section">
+                <div class="section-header">
+                    <h2>📥 Manual Product Ingestion</h2>
+                    <p class="section-desc">Or copy-paste product details manually. Final price (30% markup) auto-calculated.</p>
+                </div>
+                <div class="ingestion-form">
+                    <form action="/admin/products/add" method="POST" id="productForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="title">📝 Product Title *</label>
+                                <input type="text" id="title" name="title" placeholder="Paste product title from Amazon/Noon..." required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="description">📄 Description / Specifications</label>
+                                <textarea id="description" name="description" rows="4" placeholder="Paste product description or specifications from Amazon/Noon..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-row form-row-3">
+                            <div class="form-group">
+                                <label for="original_price">💰 Original Price (EGP) *</label>
+                                <input type="number" id="original_price" name="original_price" step="0.01" min="0" placeholder="e.g. 500" required oninput="calculateFinalPrice()">
+                                <small class="form-hint">The base supplier price from Amazon/Noon</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="final_price_preview">📈 Final Price (Preview)</label>
+                                <input type="text" id="final_price_preview" value="EGP 0.00" readonly class="price-preview">
+                                <small class="form-hint">Auto-calculated: Original × 1.30 (30% profit margin)</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="profit_preview">💵 Your Profit</label>
+                                <input type="text" id="profit_preview" value="EGP 0.00" readonly class="profit-preview">
+                                <small class="form-hint">30% of the original price</small>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="image_url">🖼️ External Image URL *</label>
+                                <input type="url" id="image_url" name="image_url" placeholder="Paste direct image link from Amazon/Noon CDN..." required>
+                                <small class="form-hint">Right-click image on Amazon/Noon → Copy Image Address</small>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="source_product_url">🔗 Secret Source Product URL</label>
+                                <input type="url" id="source_product_url" name="source_product_url" placeholder="Paste the exact product listing URL from Amazon/Noon (hidden from customers)">
+                                <small class="form-hint">🔒 This URL is hidden from public customers. Used only for order fulfillment.</small>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary btn-lg">➕ Add Product</button>
+                            <button type="reset" class="btn btn-outline">🔄 Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Product List -->
+            <div class="section">
+                <div class="section-header">
+                    <h2>📦 All Products (<%= products.length %>)</h2>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Title</th>
+                                <th>Original Price</th>
+                                <th>Final Price</th>
+                                <th>Profit</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (products.length === 0) { %>
+                                <tr><td colspan="8" class="empty-state">No products yet. Use the form above to add your first product.</td></tr>
+                            <% } else { %>
+                                <% products.forEach(product => { %>
+                                    <tr>
+                                        <td>
+                                            <img src="<%= product.image_url %>" alt="<%= product.title %>" class="table-thumb" onerror="this.src='/css/placeholder.svg'">
+                                        </td>
+                                        <td class="product-title-cell">
+                                            <strong><%= product.title %></strong>
+                                            <% if (product.description) { %>
+                                                <small><%= product.description.substring(0, 80) %><%= product.description.length > 80 ? '...' : '' %></small>
+                                            <% } %>
+                                        </td>
+                                        <td class="original-price">EGP <%= parseFloat(product.original_price).toFixed(2) %></td>
+                                        <td class="final-price">EGP <%= parseFloat(product.final_price).toFixed(2) %></td>
+                                        <td class="profit-cell">EGP <%= (parseFloat(product.original_price) * 0.30).toFixed(2) %></td>
+                                        <td>
+                                            <form action="/admin/products/status/<%= product.product_id %>" method="POST" style="display:inline;">
+                                                <select name="status" onchange="this.form.submit()" class="status-select">
+                                                    <option value="available" <%= product.status === 'available' ? 'selected' : '' %>>✅ Available</option>
+                                                    <option value="unavailable" <%= product.status === 'unavailable' ? 'selected' : '' %>>❌ Unavailable</option>
+                                                </select>
+                                            </form>
+                                        </td>
+                                        <td><%= new Date(product.created_at).toLocaleDateString() %></td>
+                                        <td>
+                                            <form action="/admin/products/delete/<%= product.product_id %>" method="POST" style="display:inline;" onsubmit="return confirm('Delete this product?')">
+                                                <button type="submit" class="btn btn-sm btn-danger">🗑️</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Real-time price calculation
+        function calculateFinalPrice() {
+            const originalPrice = parseFloat(document.getElementById('original_price').value) || 0;
+            const finalPrice = (originalPrice * 1.30).toFixed(2);
+            const profit = (originalPrice * 0.30).toFixed(2);
+            
+            document.getElementById('final_price_preview').value = 'EGP ' + finalPrice;
+            document.getElementById('profit_preview').value = 'EGP ' + profit;
+        }
+    </script>
+</body>
+</html>

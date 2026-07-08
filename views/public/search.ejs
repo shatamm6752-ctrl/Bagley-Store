@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="<%= lang === 'ar' ? 'ar' : 'en' %>" dir="<%= lang === 'ar' ? 'rtl' : 'ltr' %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= lang === 'ar' ? 'نتائج البحث - باجلي' : 'Search Results - Bagley' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="/" class="logo">
+                    <span class="logo-en">BAGLEY</span>
+                    <span class="logo-ar">عَالَم الجِلْد</span>
+                </a>
+                <div class="nav-links">
+                    <a href="/"><%= lang === 'ar' ? 'الرئيسية' : 'Home' %></a>
+                    <a href="/search" class="active"><%= lang === 'ar' ? 'بحث' : 'Search' %></a>
+                    <form action="/set-language" method="POST" style="display: inline;">
+                        <input type="hidden" name="lang" value="<%= lang === 'en' ? 'ar' : 'en' %>">
+                        <button type="submit" class="lang-toggle">
+                            <%= lang === 'en' ? '🇪🇬 عربي' : '🇺🇸 English' %>
+                        </button>
+                    </form>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="search-page">
+            <h1><%= lang === 'ar' ? 'نتائج البحث' : 'Search Results' %></h1>
+            
+            <form action="/search" method="GET" class="search-form">
+                <input type="text" name="q" placeholder="<%= lang === 'ar' ? 'ابحث عن شنط...' : 'Search for bags...' %>" value="<%= query %>">
+                <button type="submit" class="btn btn-primary"><%= lang === 'ar' ? 'بحث' : 'Search' %></button>
+            </form>
+
+            <div class="results-count">
+                <% if (query) { %>
+                    <%= lang === 'ar' ? `نتائج البحث عن "${query}"` : `Results for "${query}"` %>: <%= products.length %> <%= lang === 'ar' ? 'منتج' : 'products' %>
+                <% } %>
+            </div>
+
+            <% if (products.length === 0) { %>
+                <div class="empty-store">
+                    <div class="empty-icon">🔍</div>
+                    <h3><%= lang === 'ar' ? 'لا توجد نتائج' : 'No Results Found' %></h3>
+                    <p><%= lang === 'ar' ? 'جرب البحث بكلمات مختلفة' : 'Try searching with different keywords' %></p>
+                </div>
+            <% } else { %>
+                <div class="product-grid">
+                    <% products.forEach(product => { %>
+                        <div class="product-card">
+                            <div class="product-image">
+                                <img src="<%= product.image_url %>" alt="<%= product.title %>" loading="lazy" onerror="this.src='https://placehold.co/300x300/e2e8f0/94a3b8?text=Bagley'">
+                                <div class="product-overlay">
+                                    <a href="/product/<%= product.product_id %>" class="view-btn"><%= lang === 'ar' ? 'عرض التفاصيل' : '👁 View Details' %></a>
+                                </div>
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-title"><%= product.title.substring(0, 50) %><%= product.title.length > 50 ? '...' : '' %></h3>
+                                <div class="product-price">
+                                    <span class="final-price">EGP <%= parseFloat(product.final_price).toFixed(2) %></span>
+                                </div>
+                                <a href="/checkout/<%= product.product_id %>" class="buy-btn"><%= lang === 'ar' ? '🛒 اشتري الآن' : '🛒 Buy Now' %></a>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <h3>👜 <%= lang === 'ar' ? 'باجلي' : 'Bagley' %></h3>
+                    <p><%= lang === 'ar' ? 'وجهتك المثالية للشنط النسائي بأسعار مناسبة في مصر.' : 'Egypt\'s destination for budget-friendly women\'s bags.' %></p>
+                </div>
+                <div class="footer-links">
+                    <h4><%= lang === 'ar' ? 'روابط سريعة' : 'Quick Links' %></h4>
+                    <a href="/"><%= lang === 'ar' ? 'الرئيسية' : 'Home' %></a>
+                    <a href="/search"><%= lang === 'ar' ? 'بحث' : 'Search' %></a>
+                </div>
+                <div class="footer-contact">
+                    <h4><%= lang === 'ar' ? 'تواصل معنا' : 'Contact' %></h4>
+                    <p>📧 support@bagley.com</p>
+                    <p>📱 01066526729</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Bagley. <%= lang === 'ar' ? 'جميع الحقوق محفوظة' : 'All rights reserved' %>.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

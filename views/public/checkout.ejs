@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="<%= lang === 'ar' ? 'ar' : 'en' %>" dir="<%= lang === 'ar' ? 'rtl' : 'ltr' %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= lang === 'ar' ? 'إتمام الشراء - باجلي' : 'Checkout - Bagley' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="/" class="logo">
+                    <span class="logo-en">BAGLEY</span>
+                    <span class="logo-ar">عَالَم الجِلْد</span>
+                </a>
+                <div class="nav-links">
+                    <a href="/"><%= lang === 'ar' ? 'الرئيسية' : 'Home' %></a>
+                    <a href="/search"><%= lang === 'ar' ? 'بحث' : 'Search' %></a>
+                    <form action="/set-language" method="POST" style="display: inline;">
+                        <input type="hidden" name="lang" value="<%= lang === 'en' ? 'ar' : 'en' %>">
+                        <button type="submit" class="lang-toggle">
+                            <%= lang === 'en' ? '🇪🇬 عربي' : '🇺🇸 English' %>
+                        </button>
+                    </form>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="breadcrumb">
+            <a href="/"><%= lang === 'ar' ? 'الرئيسية' : 'Home' %></a> / <a href="/product/<%= product.product_id %>"><%= product.title.substring(0, 20) %></a> / <span><%= lang === 'ar' ? 'إتمام الشراء' : 'Checkout' %></span>
+        </div>
+
+        <!-- Return Policy Banner -->
+        <section class="return-policy-banner">
+            <div class="container">
+                <div class="policy-content">
+                    <div class="policy-icon">🛡️</div>
+                    <div class="policy-text">
+                        <h3><%= lang === 'ar' ? 'ضمان Bagley' : 'Bagley Guarantee' %></h3>
+                        <p><%= lang === 'ar' ? 'استبدال واسترجاع مجاني خلال 14 يوماً على جميع المنتجات' : 'Free exchange and return within 14 days on all products' %></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="checkout-layout">
+            <!-- Order Summary -->
+            <div class="checkout-summary">
+                <h2><%= lang === 'ar' ? 'تفاصيل الأوردر' : 'Order Summary' %></h2>
+                <div class="checkout-product">
+                    <img src="<%= product.image_url %>" alt="<%= product.title %>" onerror="this.src='https://placehold.co/100x100/e2e8f0/94a3b8?text=Bagley'">
+                    <div>
+                        <h3><%= product.title.substring(0, 60) %></h3>
+                        <div class="checkout-price">
+                            <span class="final-price">EGP <%= parseFloat(product.final_price).toFixed(2) %></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="checkout-total">
+                    <div class="total-row">
+                        <span><%= lang === 'ar' ? 'المجموع الفرعي' : 'Subtotal' %></span>
+                        <span>EGP <%= parseFloat(product.final_price).toFixed(2) %></span>
+                    </div>
+                    <div class="total-row">
+                        <span><%= lang === 'ar' ? 'رسوم الشحن' : 'Shipping Fee' %></span>
+                        <span>EGP 60.00</span>
+                    </div>
+                    <div class="total-row total-final">
+                        <span><%= lang === 'ar' ? 'الإجمالي الكلي' : 'Grand Total' %></span>
+                        <span>EGP <%= (parseFloat(product.final_price) + 60).toFixed(2) %></span>
+                    </div>
+                </div>
+                
+                <div class="vodafone-cash-info">
+                    <h3>💳 <%= lang === 'ar' ? 'الدفع عبر فودافون كاش' : 'Vodafone Cash Payment' %></h3>
+                    <p><%= lang === 'ar' ? 'ادفع بأمان عبر فودافون كاش:' : 'Pay securely via Vodafone Cash:' %></p>
+                    <div class="vc-number">01066526729</div>
+                    <p class="vc-note"><%= lang === 'ar' ? 'بعد إتمام الأوردر، هتستلم تعليمات إتمام الدفع.' : 'After placing your order, you\'ll receive instructions to complete payment.' %></p>
+                </div>
+            </div>
+
+            <!-- Customer Info Form -->
+            <div class="checkout-form">
+                <h2><%= lang === 'ar' ? 'معلومات الشحن' : 'Shipping Information' %></h2>
+                
+                <% if (typeof error !== 'undefined' && error) { %>
+                    <div class="alert alert-error">❌ <%= error %></div>
+                <% } %>
+
+                <form action="/checkout/<%= product.product_id %>" method="POST" id="checkoutForm">
+                    <div class="form-group">
+                        <label for="customer_name"><%= lang === 'ar' ? '👤 الاسم بالكامل' : '👤 Full Name' %></label>
+                        <input type="text" id="customer_name" name="customer_name" placeholder="<%= lang === 'ar' ? 'أدخل اسمك بالكامل' : 'Enter your full name' %>" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customer_phone"><%= lang === 'ar' ? '📱 رقم الموبايل' : '📱 Phone Number' %></label>
+                        <input type="tel" id="customer_phone" name="customer_phone" placeholder="<%= lang === 'ar' ? 'مثال: 01012345678' : 'e.g. 01012345678' %>" required pattern="[0-9]{10,15}">
+                    </div>
+                    <div class="form-group">
+                        <label for="customer_address"><%= lang === 'ar' ? '📍 عنوان الشحن بالتفصيل' : '📍 Delivery Address' %></label>
+                        <textarea id="customer_address" name="customer_address" rows="3" placeholder="<%= lang === 'ar' ? 'أدخل عنوانك الكامل مع المدينة والشارع ورقم المبنى...' : 'Enter your full address including city, street, building number...' %>" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="wallet_number"><%= lang === 'ar' ? '💰 رقم المحفظة المحول منها (فودافون كاش)' : '💰 Sender\'s Wallet Number (Vodafone Cash)' %></label>
+                        <input type="tel" id="wallet_number" name="wallet_number" placeholder="<%= lang === 'ar' ? 'رقم المحفظة اللي هتتحول منها' : 'Your Vodafone Cash wallet number' %>" required pattern="[0-9]{10,15}">
+                        <small class="form-hint"><%= lang === 'ar' ? 'رقم المحفظة اللي هتدفع من خلالها' : 'The wallet number you will transfer from' %></small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg place-order-btn">
+                        💳 <%= lang === 'ar' ? 'تأكيد الأوردر - EGP' : 'Place Order - EGP' %> <%= (parseFloat(product.final_price) + 60).toFixed(2) %>
+                    </button>
+
+                    <p class="checkout-terms">
+                        <%= lang === 'ar' ? 'بتأكيد هذا الأوردر، أنت موافق على شروط الخدمة وسياسة الخصوصية. هتتحول لبوابة الدفع الآمنة لإتمام المعاملة.' : 'By placing this order, you agree to our terms of service and privacy policy. You will be redirected to our secure payment gateway to complete the transaction.' %>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <h3>👜 <%= lang === 'ar' ? 'باجلي' : 'Bagley' %></h3>
+                    <p><%= lang === 'ar' ? 'وجهتك المثالية للشنط النسائي بأسعار مناسبة في مصر.' : 'Egypt\'s destination for budget-friendly women\'s bags.' %></p>
+                </div>
+                <div class="footer-links">
+                    <h4><%= lang === 'ar' ? 'روابط سريعة' : 'Quick Links' %></h4>
+                    <a href="/"><%= lang === 'ar' ? 'الرئيسية' : 'Home' %></a>
+                    <a href="/search"><%= lang === 'ar' ? 'بحث' : 'Search' %></a>
+                </div>
+                <div class="footer-contact">
+                    <h4><%= lang === 'ar' ? 'تواصل معنا' : 'Contact' %></h4>
+                    <p>📧 support@bagley.com</p>
+                    <p>📱 01066526729</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Bagley. <%= lang === 'ar' ? 'جميع الحقوق محفوظة' : 'All rights reserved' %>.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
